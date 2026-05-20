@@ -1,0 +1,90 @@
+<style>
+    /* REPORT STYLING */
+    .report-header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #333; padding-bottom: 10px; }
+    .metric-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 30px; }
+    .metric-box { border: 1px solid #ddd; padding: 15px; border-radius: 8px; text-align: center; }
+    .metric-box h4 { margin: 0; color: #666; font-size: 12px; text-transform: uppercase; }
+    .metric-box p { margin: 5px 0 0; font-size: 20px; font-weight: bold; }
+    
+    table { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
+    th { background: #f4f4f4; padding: 10px; text-align: left; font-size: 12px; border: 1px solid #ddd; }
+    td { padding: 10px; border: 1px solid #ddd; font-size: 13px; }
+    .profit-positive { color: #27ae60; font-weight: bold; }
+
+    /* PRINT SETTINGS - THE KEY TO PDF */
+    @media print {
+        body { background: white; padding: 0; }
+        .no-print { display: none; }
+        .metric-box { border: 1px solid #000; }
+        @page { size: A4; margin: 1cm; }
+    }
+</style>
+
+<div class="container">
+    <div class="no-print" style="margin-bottom: 20px;">
+        <button onclick="window.print()" class="btn-success">Download PDF Report</button>
+        <a href="{% url 'manager_dashboard' %}" class="btn-outline">Back to Dashboard</a>
+    </div>
+
+    <div class="report-header">
+        <h1>QUICK SAVE MART</h1>
+        <h3>BUSINESS PERFORMANCE REPORT</h3>
+        <p>Period: {{ start_date }} to Today | Generated: {% now "jS F Y H:i" %}</p>
+    </div>
+
+    <div class="metric-grid">
+        <div class="metric-box">
+            <h4>Total Revenue</h4>
+            <p>KES {{ revenue }}</p>
+        </div>
+        <div class="metric-box" style="background: #eafaf1;">
+            <h4>Net Profit</h4>
+            <p class="profit-positive">KES {{ net_profit }}</p>
+        </div>
+        <div class="metric-box">
+            <h4>Best Seller</h4>
+            <p style="font-size: 14px;">{{ best_sellers.0.product__name }}</p>
+        </div>
+        <div class="metric-box">
+            <h4>Stock Value</h4>
+            <p>Calculated...</p>
+        </div>
+    </div>
+
+    <h3>Product Performance Analysis</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Product Name</th>
+                <th>Qty Sold</th>
+                <th>Buying Price</th>
+                <th>Selling Price</th>
+                <th>Revenue</th>
+                <th>Net Profit</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items_sold %}
+            <tr>
+                <td>{{ item.product.name }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>{{ item.product.cost_price }}</td>
+                <td>{{ item.price_at_sale }}</td>
+                <td>{{ item.total_price }}</td>
+                <td class="profit-positive">
+                    {{ item.quantity|multiply:item.product.cost_price|subtract:item.total_price }}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div style="margin-top: 50px; display: flex; justify-content: space-between;">
+        <div style="width: 200px; border-top: 1px solid #000; text-align: center;">
+            <p>Manager Signature</p>
+        </div>
+        <div style="width: 200px; border-top: 1px solid #000; text-align: center;">
+            <p>Date</p>
+        </div>
+    </div>
+</div>
